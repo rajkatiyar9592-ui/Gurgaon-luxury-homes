@@ -9,7 +9,7 @@
  *   Properties: property listings shown on the public website
  *   Enquiries: buyer enquiries (never exposed by the public list endpoint)
  */
-const SHEET_ID = 'PASTE_YOUR_GOOGLE_SHEET_ID_HERE';
+const SHEET_ID = '1HIhMyS-spPygEqANuyCAVF6iTOy7HyOJE3ABps6n_Vw';
 const PROPERTY_HEADERS = ['id','name','type','location','configuration','price','crore','image','description','contact','active','updatedAt'];
 const ENQUIRY_HEADERS = ['createdAt','name','phone','property','location','budget','kind','consent'];
 
