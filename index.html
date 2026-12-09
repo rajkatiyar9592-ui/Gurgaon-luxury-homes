@@ -75,7 +75,21 @@ function selectProperty(name){openEnquiry(name)}
 function openEnquiry(name){document.getElementById('enquiryTitle').textContent=(name||'Property')+' – Buyer Enquiry';document.getElementById('enquiryModal').classList.add('open');document.body.style.overflow='hidden'}
 function closeEnquiry(){document.getElementById('enquiryModal').classList.remove('open');document.body.style.overflow=''}
 function moneyMatch(p,b){if(!b)return true;const n=Number(p.crore||0);if(b==="1")return n>0&&n<1;if(b==="2")return n>=1&&n<=2;if(b==="3")return n>2&&n<=3;if(b==="4")return n>3;return true}
-function renderProperties(){const q=document.getElementById('search').value.toLowerCase(),t=document.getElementById('typeFilter').value,b=document.getElementById('budgetFilter').value;const rows=properties.filter(p=>p.active!==false&&(!q||[p.name,p.location,p.type,p.configuration].join(" ").toLowerCase().includes(q))&&(!t||p.type===t)&&moneyMatch(p,b));const grid=document.getElementById('propertyGrid');if(!rows.length){grid.innerHTML='<div class="empty">No matching properties yet. Change your filters or send us your requirement.</div>';return}grid.innerHTML=rows.map((p,i)=>'<article class="property">'+(p.image?'<button class="photo-open" type="button" onclick="openEnquiry('+JSON.stringify(p.name).replace(/</g,'\\u003c')+')" aria-label="Enquire about '+esc(p.name)+'"><img src="'+esc(p.image)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\\'none\\'"></button>':'')+'<div class="body"><span class="tag">'+esc(p.type||'Property')+(p.configuration?' · '+esc(p.configuration):'')+'</span><h3>'+esc(p.name)+'</h3><div class="price">'+esc(p.price)+'</div>'+(p.floorPrices?'<div class="meta floor-rates">'+p.floorPrices.map(r=>'<div><strong>'+esc(r[0])+':</strong> '+esc(r[1])+'</div>').join('')+'</div>':'')+'<div class="meta">'+esc(p.location)+'</div><p>'+esc(p.description||'Contact us for property details.')+'</p><button class="btn" onclick="openEnquiry('+JSON.stringify(p.name).replace(/</g,'\\u003c')+')">ENQUIRE NOW</button></div></article>').join('')}}
+function renderProperties(){
+  const q=(document.getElementById('search')?.value||'').toLowerCase();
+  const t=document.getElementById('typeFilter')?.value||'';
+  const b=document.getElementById('budgetFilter')?.value||'';
+  const grid=document.getElementById('propertyGrid');
+  if(!grid)return;
+  const rows=properties.filter(p=>p.active!==false&&(!q||[p.name,p.location,p.type,p.configuration].join(' ').toLowerCase().includes(q))&&(!t||p.type===t)&&(!b||moneyMatch(p,b)));
+  if(!rows.length){grid.innerHTML='<div class="empty">No matching properties yet. Change your filters or send us your requirement.</div>';return;}
+  grid.innerHTML=rows.map(p=>{
+    const name=esc(p.name);
+    const photo=p.image?'<button class="photo-open" type="button" onclick="openEnquiry(\''+name.replace(/'/g,"&#39;")+'\')" aria-label="Enquire about '+name+'"><img src="'+esc(p.image)+'" alt="'+name+'" loading="lazy" onerror="this.style.display=\'none\'"></button>':'';
+    const rates=Array.isArray(p.floorPrices)?'<div class="meta floor-rates">'+p.floorPrices.map(r=>'<div><strong>'+esc(r[0])+':</strong> '+esc(r[1])+'</div>').join('')+'</div>':'';
+    return '<article class="property">'+photo+'<div class="body"><span class="tag">'+esc(p.type||'Property')+(p.configuration?' · '+esc(p.configuration):'')+'</span><h3>'+name+'</h3><div class="price">'+esc(p.price)+'</div>'+rates+'<div class="meta">'+esc(p.location)+'</div><p>'+esc(p.description||'Contact us for property details.')+'</p><button class="btn" type="button" onclick="openEnquiry(\''+name.replace(/'/g,"&#39;")+'\')">ENQUIRE NOW</button></div></article>';
+  }).join('');
+}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 document.getElementById('searchBtn').onclick=renderProperties;['search','typeFilter','budgetFilter'].forEach(id=>document.getElementById(id).addEventListener('input',renderProperties));
 async function api(action,data={}){if(!API_URL.startsWith('https://script.google.com/'))throw new Error('Google Sheet backend is not connected yet. Complete the setup steps first.');const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...data})});const out=await res.json();if(!out.ok)throw new Error(out.error||'Request failed');return out}
