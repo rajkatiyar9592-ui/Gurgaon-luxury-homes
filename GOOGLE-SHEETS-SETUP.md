@@ -11,9 +11,9 @@ The website frontend is in `index.html`. The Google Apps Script backend is in `a
 1. In the Sheet, open **Extensions → Apps Script**.
 2. Replace the editor contents with the complete contents of `apps-script/Code.gs`.
 3. In the code, replace `PASTE_YOUR_GOOGLE_SHEET_ID_HERE` with the spreadsheet ID.
-4. In Apps Script, open **Project Settings → Script Properties → Add script property**.
-   - Property: `ADMIN_PIN`
-   - Value: choose a private PIN that you do not use elsewhere. Never add it to the website code.
+4. In Apps Script, open **Project Settings → Script Properties → Add script property** and add both:
+   - `SHEET_ID` = your private Google Sheet ID (do not put it in the public repository).
+   - `ADMIN_PIN` = choose a private PIN that you do not use elsewhere. Never add it to the website code.
 5. Save the project.
 6. Select `setupSheets` in the function dropdown and click **Run**. Approve the requested Google Sheets permissions. This creates the Properties and Enquiries tabs.
 7. Click **Deploy → New deployment → Web app**.
